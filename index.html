@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fondos</title>
 <style>
-:root{--acc:#0A84FF;--bg:#000;--card:#1c1c1e;--mut:#98989d;--edge:rgba(255,255,255,.12)}
+:root{--acc:#0A84FF;--bg:#000;--card:#1c1c1e;--mut:#98989d;--edge:rgba(255,255,255,.12);--lock:#FF3B30}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;overflow:hidden}
@@ -18,10 +18,11 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.5px}
 .search input::placeholder{color:var(--mut)}
 #list{position:absolute;inset:0;overflow-y:auto;padding:162px 0 112px}
 .hero{margin:4px 20px 8px;border-radius:28px;overflow:hidden;position:relative;height:400px;background-size:cover;background-position:center;cursor:pointer}
-.hero .lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:30px;text-shadow:0 2px 12px rgba(0,0,0,.55);pointer-events:none}
-.lock .date{font-size:19px;font-weight:600}
-.lock .time{font-size:72px;font-weight:800;line-height:1.05;letter-spacing:-2px}
-.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.hero .lock{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding-top:26px;color:var(--lock);text-shadow:0 2px 12px rgba(0,0,0,.55);pointer-events:none}
+.lock .toprow{font-size:18px;font-weight:600;display:flex;gap:8px}
+.lock .time{font-size:84px;font-weight:800;line-height:1.02;letter-spacing:-3px;white-space:nowrap}
+.hero .depth{position:absolute;inset:0;z-index:3;background-size:cover;background-position:center;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 42%,#000 62%);mask-image:linear-gradient(to bottom,transparent 42%,#000 62%)}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 .hero .cap b{font-size:19px;display:block}
 .hero .cap span{font-size:14px;color:rgba(255,255,255,.85)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 20px 6px;scrollbar-width:none}
@@ -39,15 +40,31 @@ h2{font-size:22px;font-weight:800;padding:18px 20px 4px}
 #tabs .on{color:var(--acc);background:rgba(10,132,255,.16)}
 #full{position:fixed;inset:0;z-index:10;background:#000;display:none;flex-direction:column}
 #full.open{display:flex}
-#fullImg{flex:1;min-height:0;background-size:cover;background-position:center;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top) + 36px)}
-#fullImg .date{font-size:20px;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.65)}
-#fullImg .time{font-size:84px;font-weight:800;line-height:1.05;letter-spacing:-2px;text-shadow:0 2px 14px rgba(0,0,0,.65)}
-#fullImg .hint{margin-top:auto;padding-bottom:16px;font-size:14px;color:rgba(255,255,255,.9);text-shadow:0 1px 6px rgba(0,0,0,.65)}
-#fullImg .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.5);font-size:18px;display:grid;place-items:center}
+#fullImg{flex:1;min-height:0;background-size:cover;background-position:center;position:relative;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#fullImg .toprow{position:relative;z-index:2;display:flex;gap:8px;padding-top:calc(env(safe-area-inset-top) + 12px);font-size:19px;font-weight:600;color:var(--lock);text-shadow:0 2px 10px rgba(0,0,0,.55)}
+#fullImg .time{position:relative;z-index:2;font-size:clamp(96px,31vw,150px);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--lock);text-shadow:0 2px 16px rgba(0,0,0,.45);white-space:nowrap;margin-top:2px}
+#fullImg .depth{position:absolute;inset:0;z-index:3;background-size:cover;background-position:center;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 44%,#000 62%);mask-image:linear-gradient(to bottom,transparent 44%,#000 62%)}
+#fullImg .sp{flex:1}
+#fullImg .widgets{position:relative;z-index:4;width:100%;display:flex;justify-content:space-between;align-items:flex-end;padding:0 36px;color:var(--lock)}
+#fullImg .batt{display:flex;flex-direction:column;gap:3px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#fullImg .batt .ln{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700}
+#fullImg .batt .nm{font-size:15px;font-weight:600}
+#fullImg .batt .bar{width:110px;height:6px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+#fullImg .batt .bar i{display:block;height:100%;background:var(--lock);border-radius:3px}
+#fullImg .ring{display:flex;flex-direction:column;align-items:center;gap:2px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#fullImg .ring small{font-size:14px;font-weight:600}
+#fullImg .hint{position:relative;z-index:4;margin-top:14px;font-size:14px;color:rgba(255,255,255,.92);text-shadow:0 1px 6px rgba(0,0,0,.65)}
+#fullImg .quick{position:relative;z-index:4;width:100%;display:flex;justify-content:space-between;padding:12px 46px calc(env(safe-area-inset-bottom) + 12px)}
+#fullImg .quick span{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center}
+#fullImg .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;z-index:5;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.5);font-size:18px;display:grid;place-items:center}
 #sheet{background:var(--card);border-radius:28px 28px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 16px)}
 #sheet .grip{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);margin:2px auto 10px}
 #sheet h3{font-size:19px;font-weight:700;margin-bottom:4px}
 #sheet .st{color:var(--mut);font-size:14px;margin-bottom:6px}
+.colors{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--edge)}
+.colors span{font-size:15px;font-weight:600}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);flex:none}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
 .rowbtn{display:flex;align-items:center;gap:14px;width:100%;padding:13px 4px;font-size:17px;font-weight:600;text-align:left;border-top:1px solid var(--edge)}
 .rowbtn .ic{width:42px;height:42px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none}
 .rowbtn small{display:block;font-size:13px;color:var(--mut);font-weight:400}
@@ -71,14 +88,29 @@ h2{font-size:22px;font-weight:800;padding:18px 20px 4px}
 <div id="full">
   <div id="fullImg">
     <button class="x" id="closeFull">✕</button>
-    <div class="date" id="fDate"></div>
+    <div class="toprow"><span id="fDate"></span><span>☁️ 20°</span></div>
     <div class="time" id="fTime"></div>
+    <div class="depth" id="fDepth"></div>
+    <div class="sp"></div>
+    <div class="widgets">
+      <div class="batt">
+        <div class="ln"><svg viewBox="0 0 28 14" width="30" height="15"><rect x="0.5" y="0.5" width="23" height="13" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".55"/><rect id="bFill" x="2" y="2" width="13" height="10" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="2.5" height="5" rx="1" fill="currentColor" fill-opacity=".55"/></svg><span id="bPct">63%</span></div>
+        <div class="nm">Mi teléfono</div>
+        <div class="bar"><i id="bBar" style="width:63%"></i></div>
+      </div>
+      <div class="ring">
+        <svg viewBox="0 0 60 60" width="62" height="62"><circle cx="30" cy="30" r="26" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="4"/><circle id="ringFg" cx="30" cy="30" r="26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="130" transform="rotate(-90 30 30)"/><text id="ringNum" x="30" y="36" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">5</text></svg>
+        <small id="ringLbl">dic</small>
+      </div>
+    </div>
     <div class="hint">Desliza hacia arriba para desbloquear</div>
+    <div class="quick"><span data-ic="flash"></span><span data-ic="cam"></span></div>
   </div>
   <div id="sheet">
     <div class="grip"></div>
     <h3 id="sTitle"></h3>
     <div class="st" id="sSub"></div>
+    <div class="colors"><span>Color del reloj</span><span id="swatches"></span></div>
     <button class="rowbtn" id="setHome"><span class="ic" data-ic="home"></span><span>Pantalla principal<small>Solo el fondo de inicio</small></span></button>
     <button class="rowbtn" id="setLock"><span class="ic" data-ic="lock"></span><span>Pantalla de bloqueo<small>Donde sale la hora</small></span></button>
     <button class="rowbtn" id="setBoth"><span class="ic" data-ic="phone"></span><span>Ambas<small>Principal y bloqueo</small></span></button>
@@ -91,7 +123,7 @@ h2{font-size:22px;font-weight:800;padding:18px 20px 4px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const NAT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const W=(window.Capacitor&&window.Capacitor.Plugins)?window.Capacitor.Plugins.Wallpapers:null;
-const P={home:'M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z',search:'M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1114 9.5 4.5 4.5 0 019.5 14z',heart:'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',dl:'M11 3h2v9l3-3 1.4 1.4L12 16l-5.4-5.6L8 9l3 3zM5 19h14v2H5z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.05 4.11c-.05.23-.09.46-.09.7 0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3z',lock:'M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 116 0v3H9z',phone:'M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm5 17a1 1 0 100-2 1 1 0 000 2z'};
+const P={home:'M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z',search:'M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1114 9.5 4.5 4.5 0 019.5 14z',heart:'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',dl:'M11 3h2v9l3-3 1.4 1.4L12 16l-5.4-5.6L8 9l3 3zM5 19h14v2H5z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.05 4.11c-.05.23-.09.46-.09.7 0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3z',lock:'M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 116 0v3H9z',phone:'M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm5 17a1 1 0 100-2 1 1 0 000 2z',flash:'M7 2v2h2v2h2v2H9v2H7v2h2v2h2v2h2v-2h2v-2h-2v-2h-2V6h2V4h-2V2H7z',cam:'M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zm7-11h-2.2l-1.2-2h-7.2l-1.2 2H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2v-9a2 2 0 00-2-2zm-7 12a5.5 5.5 0 110-11 5.5 5.5 0 010 11z'};
 const sv=(p,n)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="currentColor"><path d="${p}"/></svg>`;
 const heart=(on,n)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="${on?'#FF2D55':'none'}" stroke="${on?'#FF2D55':'currentColor'}" stroke-width="2"><path d="${P.heart}"/></svg>`;
 $$('[data-ic]').forEach(e=>{e.innerHTML=sv(P[e.dataset.ic],20)});
@@ -109,9 +141,55 @@ const CATS={
   'Animales':[17,107,113,184,268,320,357,381,406,468,485,490],
   'Abstracto':[8,65,78,118,128,199,219,317,334,478,491,513]
 };
+/* Fotos de Unsplash (gratis): carros, neón y deportes, ya recortadas a 1080×1920 */
+const UNSPLASH={
+  'Carros':[
+    ['1503376780353-7e6692767b70','Porsche negro'],
+    ['1494976388531-d1058494cdd8','Mustang'],
+    ['1552519507-da3b142c6e3d','Camaro azul'],
+    ['1555215695-3004980ad54e','BMW blanco'],
+    ['1583121274602-3e2820c69888','Superdeportivo rojo'],
+    ['1605559424843-9e4c228bf1c2','AMG GT amarillo'],
+    ['1618843479313-40f8afb4b4d8','AMG GT gris'],
+    ['1544636331-e26879cd4d9b','Bugatti de noche'],
+    ['1493238792000-8113da705763','Luz trasera'],
+    ['1511919884226-fd3cad34687c','Lamborghini amarillo'],
+    ['1580273916550-e323be2ae537','BMW al atardecer'],
+    ['1606664515524-ed2f786a0bd6','Audi negro']
+  ],
+  'Neón':[
+    ['1550745165-9bc0b252726f','Retro neón'],
+    ['1531297484001-80022131f5a1','Laptop neón'],
+    ['1519681393784-d120267933ba','Montañas de noche'],
+    ['1519501025264-65ba15a82390','Ciudad de noche'],
+    ['1477959858617-67f85cf4f1df','Ciudad al atardecer'],
+    ['1514565131-fce0801e5785','Nueva York'],
+    ['1557672172-298e090bd0f1','Mármol rosa'],
+    ['1541701494587-cb58502866ab','Tinta azul'],
+    ['1550859492-d5da9d8e45f3','Degradado'],
+    ['1618005182384-a83a8bd57fbe','Onda morada'],
+    ['1620641788421-7a1c342ea42e','Brillo morado'],
+    ['1550684848-fac1c5b4e853','Burbujas']
+  ],
+  'Deportes':[
+    ['1522778119026-d647f0596c20','Estadio'],
+    ['1574629810360-7efbbe195018','Balón'],
+    ['1546519638-68e109498ffc','Canasta'],
+    ['1519861531473-9200262188bf','Balón NBA'],
+    ['1517649763962-0c623066013b','Ciclismo'],
+    ['1461896836934-ffe607ba8211','Salida'],
+    ['1530549387789-4c1017266635','Natación'],
+    ['1552674605-db6ffd4facb5','Corredores'],
+    ['1517836357463-d25dfeac3438','Gym'],
+    ['1431324155629-1a6deb1dec8d','Fútbol de noche'],
+    ['1547347298-4074fc3086f0','Voleibol'],
+    ['1553778263-73a83bab9b0c','Fútbol']
+  ]
+};
 const ALL=[];
 Object.keys(CATS).forEach(c=>CATS[c].forEach(id=>ALL.push({id:'p'+id,title:c+' · Fondo '+id,url:'https://picsum.photos/id/'+id+'/1080/1920',thumb:'https://picsum.photos/id/'+id+'/360/640',cat:c})));
-const heroW=ALL.filter(w=>w.cat==='Destacados')[Math.floor(Math.random()*12)];
+Object.keys(UNSPLASH).forEach(c=>UNSPLASH[c].forEach(([pid,name])=>ALL.push({id:'u'+pid,title:name,url:'https://images.unsplash.com/photo-'+pid+'?w=1080&h=1920&fit=crop&q=80',thumb:'https://images.unsplash.com/photo-'+pid+'?w=360&h=640&fit=crop&q=70',cat:c})));
+const heroW=ALL.find(w=>w.id==='u1503376780353-7e6692767b70')||ALL[0];
 let fav=[];
 try{fav=JSON.parse(localStorage.getItem('fondos-fav')||'[]')}catch(e){}
 const saveFav=()=>{try{localStorage.setItem('fondos-fav',JSON.stringify(fav))}catch(e){}};
@@ -123,17 +201,47 @@ function toggleFav(w){
   saveFav();render();
 }
 let view={t:'home'},cat='Destacados',online=[],searching=false,cur=null;
+/* ---------- Color del reloj estilo iPhone ---------- */
+const LOCK_COLORS=[['Rojo','#FF3B30'],['Blanco','#FFFFFF'],['Negro','#111111'],['Azul','#0A84FF'],['Verde','#30D158']];
+let lockColor='#FF3B30';
+try{lockColor=localStorage.getItem('fondos-lock')||'#FF3B30'}catch(e){}
+function applyLockColor(){
+  document.documentElement.style.setProperty('--lock',lockColor);
+  $$('#swatches .sw').forEach(s=>s.classList.toggle('on',s.dataset.c===lockColor));
+  try{localStorage.setItem('fondos-lock',lockColor)}catch(e){}
+}
+(function(){
+  const box=$('#swatches');
+  LOCK_COLORS.forEach(([name,c])=>{
+    const b=document.createElement('button');b.className='sw'+(c===lockColor?' on':'');b.dataset.c=c;b.style.background=c;b.title=name;
+    b.onclick=()=>{lockColor=c;applyLockColor()};
+    box.appendChild(b);
+  });
+})();
 /* ---------- Reloj estilo iPhone ---------- */
 const DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const DAYS_S=['dom','lun','mar','mié','jue','vie','sáb'];
 const MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MONTHS_S=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function paintClock(){
   const d=new Date();
   const time=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');
-  const date=DAYS[d.getDay()]+', '+d.getDate()+' de '+MONTHS[d.getMonth()];
+  const short=DAYS_S[d.getDay()]+' '+d.getDate();
+  const full=DAYS[d.getDay()]+', '+d.getDate()+' de '+MONTHS[d.getMonth()];
   ['fTime','hTime'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=time});
-  ['fDate','hDate'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=date});
+  const fd=$('#fDate');if(fd)fd.textContent=short;
+  const hd=$('#hDate');if(hd)hd.textContent=short;
+  const rn=$('#ringNum');if(rn)rn.textContent=d.getDate();
+  const rl=$('#ringLbl');if(rl)rl.textContent=MONTHS_S[d.getMonth()];
+  const rf=$('#ringFg');if(rf)rf.setAttribute('stroke-dashoffset',(163.36*(1-d.getDate()/31)).toFixed(1));
 }
 setInterval(paintClock,20000);
+if(navigator.getBattery){
+  navigator.getBattery().then(b=>{
+    const upd=()=>{const p=Math.round(b.level*100);const e=$('#bPct');if(e)e.textContent=p+'%';const f=$('#bFill');if(f)f.setAttribute('width',Math.max(2,Math.round(19*b.level)));const bar=$('#bBar');if(bar)bar.style.width=p+'%'};
+    upd();b.addEventListener('levelchange',upd);
+  }).catch(()=>{});
+}
 /* ---------- Tarjetas ---------- */
 function card(w){
   const c=document.createElement('div');c.className='card';c.style.backgroundImage=`url(${w.thumb})`;
@@ -148,96 +256,16 @@ function render(){
   $('#h1').textContent=view.t==='fav'?'Favoritos':view.t==='search'?'Buscar':'Fondos';
   if(view.t==='home'){
     const h=document.createElement('div');h.className='hero';h.style.backgroundImage=`url(${heroW.thumb})`;
-    h.innerHTML=`<div class="lock"><div class="date" id="hDate"></div><div class="time" id="hTime"></div></div><div class="cap"><b>${heroW.cat}</b><span>Toca para verlo como en tu iPhone</span></div>`;
+    h.innerHTML=`<div class="lock"><div class="toprow"><span id="hDate"></span><span>☁️ 20°</span></div><div class="time" id="hTime"></div></div><div class="depth" style="background-image:url(${heroW.url})"></div><div class="cap"><b>${heroW.cat}</b><span>Toca para verlo como en tu iPhone</span></div>`;
     h.onclick=()=>openFull(heroW);
     L.appendChild(h);
     paintClock();
     const chips=document.createElement('div');chips.className='chips';
-    Object.keys(CATS).forEach(c=>{
+    Object.keys(CATS).concat(Object.keys(UNSPLASH)).forEach(c=>{
       const b=document.createElement('button');b.className='chip'+(c===cat?' on':'');b.textContent=c;
       b.onclick=()=>{cat=c;render()};
       chips.appendChild(b);
     });
     L.appendChild(chips);
     const g=document.createElement('div');g.className='grid';
-    ALL.filter(w=>w.cat===cat).forEach(w=>g.appendChild(card(w)));
-    L.appendChild(g);
-    const r=document.createElement('button');r.className='rnd';r.textContent='Sorpréndeme';
-    r.onclick=()=>openFull(ALL[Math.floor(Math.random()*ALL.length)]);
-    L.appendChild(r);
-  }else if(view.t==='search'){
-    const q=($('#q').value||'').trim();
-    if(!q){L.innerHTML='<div class="empty">Escribe algo arriba para buscar fondos en internet.<br>Por ejemplo: playa, coches, flores, espacio.</div>';return}
-    if(searching){L.innerHTML='<div class="empty">Buscando…</div>';return}
-    if(!online.length){L.innerHTML='<div class="empty">No encontré nada para “'+q+'”.<br>Prueba con otra palabra.</div>';return}
-    const g=document.createElement('div');g.className='grid';
-    online.forEach(w=>g.appendChild(card(w)));
-    L.appendChild(g);
-  }else if(view.t==='fav'){
-    if(!fav.length){L.innerHTML='<div class="empty">No tienes favoritos todavía.<br>Toca el corazón en un fondo para guardarlo aquí.</div>';return}
-    const g=document.createElement('div');g.className='grid';
-    fav.forEach(w=>g.appendChild(card(w)));
-    L.appendChild(g);
-  }
-}
-/* ---------- Buscar en internet (Openverse, gratis) ---------- */
-let searchT=null;
-async function doSearch(q){
-  q=(q||'').trim();
-  if(!q){online=[];if(view.t==='search')render();return}
-  view.t='search';searching=true;render();
-  try{
-    const r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size=20');
-    const j=await r.json();
-    online=(j.results||[]).filter(x=>x.url).map(x=>({id:'ov'+x.id,title:(x.title||'Fondo').slice(0,40),url:x.url,thumb:x.thumbnail||x.url,cat:'Internet'}));
-  }catch(e){online=[]}
-  searching=false;render();
-}
-$('#q').addEventListener('input',e=>{clearTimeout(searchT);searchT=setTimeout(()=>doSearch(e.target.value),500)});
-/* ---------- Vista previa (pantalla de bloqueo) ---------- */
-function openFull(w){
-  cur=w;
-  $('#fullImg').style.backgroundImage=`url(${w.url})`;
-  $('#sTitle').textContent=w.title;
-  $('#sSub').textContent=w.cat+' · 1080 × 1920';
-  $('#favBtn').innerHTML=heart(isFav(w),22);
-  $('#full').classList.add('open');
-  paintClock();
-  if(NAT&&W&&W.setDetailOpen)W.setDetailOpen({open:true}).catch(()=>{});
-}
-function closeFull(){
-  $('#full').classList.remove('open');cur=null;
-  if(NAT&&W&&W.setDetailOpen)W.setDetailOpen({open:false}).catch(()=>{});
-}
-$('#closeFull').onclick=closeFull;
-function setWP(where){
-  if(!cur)return;
-  if(!NAT)return toast('Esto solo funciona en la app instalada');
-  toast('Poniendo el fondo…');
-  W.setWallpaper({url:cur.url,where}).catch(()=>toast('No se pudo poner el fondo'));
-}
-window.dispatchWallpaperDone=d=>{toast(d&&d.ok?'Fondo establecido ✓':'No se pudo poner el fondo, prueba con otro')};
-$('#setHome').onclick=()=>setWP('home');
-$('#setLock').onclick=()=>setWP('lock');
-$('#setBoth').onclick=()=>setWP('both');
-$('#dlBtn').onclick=()=>{
-  if(!cur)return;
-  if(!NAT)return toast('La descarga solo funciona en la app');
-  toast('Descargando…');
-  W.saveImage({url:cur.url,title:cur.title}).catch(()=>toast('No se pudo descargar'));
-};
-window.dispatchSaveDone=d=>{toast(d&&d.ok?'Guardado en tu galería ✓':'No se pudo guardar')};
-$('#shareBtn').onclick=()=>{
-  if(!cur)return;
-  const txt='Mira este fondo: '+cur.title+' '+cur.url;
-  if(NAT&&W&&W.share)W.share({text:txt}).catch(()=>{});
-  else if(navigator.share)navigator.share({text:txt}).catch(()=>{});
-  else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Copiado')).catch(()=>{});
-};
-$('#favBtn').onclick=()=>{if(cur){toggleFav(cur);$('#favBtn').innerHTML=heart(isFav(cur),22)}};
-$$('#tabs button').forEach(b=>b.onclick=()=>{view={t:b.dataset.t};if(b.dataset.t==='search')setTimeout(()=>$('#q').focus(),100);render()});
-paintClock();
-render();
-</script>
-</body>
-</html>
+    ALL

@@ -236,12 +236,14 @@ function paintClock(){
   const rf=$('#ringFg');if(rf)rf.setAttribute('stroke-dashoffset',(163.36*(1-d.getDate()/31)).toFixed(1));
 }
 setInterval(paintClock,20000);
-if(navigator.getBattery){
-  navigator.getBattery().then(b=>{
-    const upd=()=>{const p=Math.round(b.level*100);const e=$('#bPct');if(e)e.textContent=p+'%';const f=$('#bFill');if(f)f.setAttribute('width',Math.max(2,Math.round(19*b.level)));const bar=$('#bBar');if(bar)bar.style.width=p+'%'};
-    upd();b.addEventListener('levelchange',upd);
-  }).catch(()=>{});
-}
+try{
+  if(navigator.getBattery){
+    navigator.getBattery().then(b=>{
+      const upd=()=>{const p=Math.round(b.level*100);const e=$('#bPct');if(e)e.textContent=p+'%';const f=$('#bFill');if(f)f.setAttribute('width',Math.max(2,Math.round(19*b.level)));const bar=$('#bBar');if(bar)bar.style.width=p+'%'};
+      upd();if(b.addEventListener)b.addEventListener('levelchange',upd);
+    }).catch(()=>{});
+  }
+}catch(e){}
 /* ---------- Tarjetas ---------- */
 function card(w){
   const c=document.createElement('div');c.className='card';c.style.backgroundImage=`url(${w.thumb})`;

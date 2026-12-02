@@ -1,1 +1,322 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/apk.yml
+      - index.html
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Android platform + tools
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" > /dev/null
+          yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Install ImageMagick
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null
+
+      - name: Generate Android project
+        run: |
+          set -e
+          mkdir -p android/app/src/main/java/com/mifondos/app
+          mkdir -p android/app/src/main/res/values
+          mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
+          mkdir -p android/app/src/main/assets
+          cp index.html android/app/src/main/assets/index.html
+          # Icono: si el repo tiene icon-512.png lo uso, si no creo uno con degradado.
+          if [ -f icon-512.png ]; then cp icon-512.png /tmp/ic.png; else convert -size 512x512 gradient:#0A84FF-#7C3AED /tmp/ic.png; fi
+          for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            d="${spec%%:*}"; s="${spec##*:}"
+            convert /tmp/ic.png -resize "${s}x${s}" "android/app/src/main/res/mipmap-${d}/ic_launcher.png" 2>/dev/null || cp /tmp/ic.png "android/app/src/main/res/mipmap-${d}/ic_launcher.png"
+          done
+          cat > android/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = "Fondos"
+          include ':app'
+          EOF
+          cat > android/build.gradle <<'EOF'
+          buildscript { repositories { google(); mavenCentral() } dependencies { classpath 'com.android.application:8.5.2' } }
+          allprojects { repositories { google(); mavenCentral() } }
+          EOF
+          cat > android/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m
+          android.useAndroidX=true
+          EOF
+          cat > android/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+            namespace 'com.mifondos.app'
+            compileSdk 34
+            defaultConfig { applicationId 'com.mifondos.app'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+            buildTypes { release { minifyEnabled false } }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          dependencies { implementation 'androidx.appcompat:appcompat:1.7.0'; implementation 'androidx.core:core:1.13.1' }
+          EOF
+          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.SET_WALLPAPER" />
+            <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+            <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+            <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+            <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:label="Fondos" android:theme="@style/Theme.AppCompat.Light.NoActionBar" android:usesCleartextTraffic="true">
+              <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat > android/app/src/main/res/values/strings.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources><string name="app_name">Fondos</string></resources>
+          EOF
+          cat > android/app/src/main/res/values/themes.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources><style name="Theme.AppCompat.Light.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar"><item name="android:windowBackground">#000000</item></style></resources>
+          EOF
+          ls android/app/src/main/assets
+
+      - name: Write bridge.js (Capacitor falso para index.html)
+        run: |
+          cat > android/app/src/main/assets/bridge.js <<'EOF'
+          (function () {
+            window.Capacitor = {
+              isNativePlatform: function () { return true; },
+              getPlatform: function () { return 'android'; },
+              convertFileSrc: function (u) { return u; },
+              Plugins: {}
+            };
+            function call(name, arg) {
+              try {
+                var raw = (arg === undefined) ? window.AndroidWallpapers[name]() : window.AndroidWallpapers[name](typeof arg === 'string' ? arg : JSON.stringify(arg));
+                return Promise.resolve(raw ? JSON.parse(raw) : {});
+              } catch (e) { return Promise.reject(e); }
+            }
+            window.Capacitor.Plugins.Wallpapers = {
+              setWallpaper: function (o) { return call('setWallpaper', o); },
+              saveImage: function (o) { return call('saveImage', o); },
+              share: function (o) { return call('share', o); },
+              setDetailOpen: function (o) { return call('setDetailOpen', o); }
+            };
+          })();
+          EOF
+          node --check android/app/src/main/assets/bridge.js && echo "bridge.js OK"
+
+      - name: Write MainActivity.java (WebView + poner fondo)
+        run: |
+          cat > android/app/src/main/java/com/mifondos/app/MainActivity.java <<'EOF'
+          package com.mifondos.app;
+
+          import android.app.Activity;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import org.json.JSONObject;
+          import java.io.BufferedReader;
+          import java.io.InputStream;
+          import java.io.InputStreamReader;
+
+          public class MainActivity extends Activity {
+            private WebView webView;
+            public static boolean detailOpen = false;
+
+            @Override protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              webView = new WebView(this);
+              setContentView(webView);
+              WebSettings s = webView.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setAllowFileAccess(true);
+              s.setAllowContentAccess(true);
+              s.setMediaPlaybackRequiresUserGesture(false);
+              webView.setWebViewClient(new WebViewClient());
+              webView.addJavascriptInterface(new WallpapersBridge(), "AndroidWallpapers");
+              loadApp();
+            }
+
+            private void loadApp() {
+              try {
+                InputStream in = getAssets().open("index.html");
+                BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"));
+                StringBuilder html = new StringBuilder();
+                String line;
+                while ((line = r.readLine()) != null) html.append(line).append("\n");
+                r.close();
+                String bridge = "";
+                try {
+                  InputStream bi = getAssets().open("bridge.js");
+                  BufferedReader br = new BufferedReader(new InputStreamReader(bi, "UTF-8"));
+                  StringBuilder b = new StringBuilder();
+                  String l;
+                  while ((l = br.readLine()) != null) b.append(l).append("\n");
+                  br.close();
+                  bridge = b.toString();
+                } catch (Exception e) {}
+                String full = html.toString().replace("</head>", "<script>" + bridge + "</script></head>");
+                webView.loadDataWithBaseURL("file:///android_asset/", full, "text/html", "UTF-8", null);
+              } catch (Exception e) {}
+            }
+
+            // Si la vista previa está abierta, el botón Atrás la cierra en vez de salir.
+            @Override public void onBackPressed() {
+              if (detailOpen) {
+                detailOpen = false;
+                try { webView.evaluateJavascript("window.closeFull&&window.closeFull()", null); } catch (Exception e) {}
+                return;
+              }
+              super.onBackPressed();
+            }
+
+            public class WallpapersBridge {
+              // Poner el fondo: where = home (principal), lock (bloqueo) o both (ambas).
+              @JavascriptInterface public String setWallpaper(String json) {
+                try {
+                  JSONObject o = new JSONObject(json);
+                  final String url = o.optString("url", "");
+                  final String where = o.optString("where", "both");
+                  if (url.isEmpty()) return "{}";
+                  new Thread(new Runnable() { @Override public void run() {
+                    boolean ok = false;
+                    try {
+                      java.net.URL u = new java.net.URL(url);
+                      java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
+                      c.setConnectTimeout(15000); c.setReadTimeout(30000);
+                      java.io.InputStream in = c.getInputStream();
+                      android.graphics.BitmapFactory.Options opts = new android.graphics.BitmapFactory.Options();
+                      opts.inJustDecodeBounds = true;
+                      android.graphics.BitmapFactory.decodeStream(in, null, opts);
+                      in.close();
+                      int maxDim = Math.max(opts.outWidth, opts.outHeight);
+                      int sample = 1;
+                      while (maxDim / sample > 2160) sample *= 2;
+                      java.net.HttpURLConnection c2 = (java.net.HttpURLConnection) u.openConnection();
+                      c2.setConnectTimeout(15000); c2.setReadTimeout(30000);
+                      java.io.InputStream in2 = c2.getInputStream();
+                      opts.inJustDecodeBounds = false;
+                      opts.inSampleSize = sample;
+                      android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(in2, null, opts);
+                      in2.close();
+                      if (bmp != null) {
+                        android.app.WallpaperManager wm = android.app.WallpaperManager.getInstance(MainActivity.this);
+                        if (where.equals("home")) {
+                          wm.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_SYSTEM);
+                        } else if (where.equals("lock")) {
+                          if (Build.VERSION.SDK_INT >= 24) wm.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_LOCK);
+                          else wm.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_SYSTEM);
+                        } else {
+                          wm.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_SYSTEM);
+                          if (Build.VERSION.SDK_INT >= 24) wm.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_LOCK);
+                        }
+                        ok = true;
+                      }
+                    } catch (Exception e) {}
+                    final boolean done = ok;
+                    runOnUiThread(new Runnable() { @Override public void run() {
+                      try { webView.evaluateJavascript("window.dispatchWallpaperDone&&window.dispatchWallpaperDone({ok:" + done + "})", null); } catch (Exception e) {}
+                    }});
+                  }}).start();
+                } catch (Exception e) {}
+                return "{}";
+              }
+              // Guardar el fondo en la galería (Pictures/Fondos).
+              @JavascriptInterface public String saveImage(String json) {
+                try {
+                  JSONObject o = new JSONObject(json);
+                  final String url = o.optString("url", "");
+                  final String title = o.optString("title", "fondo");
+                  if (url.isEmpty()) return "{}";
+                  new Thread(new Runnable() { @Override public void run() {
+                    boolean ok = false;
+                    try {
+                      java.net.URL u = new java.net.URL(url);
+                      java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
+                      c.setConnectTimeout(15000); c.setReadTimeout(30000);
+                      java.io.InputStream in = c.getInputStream();
+                      String name = title.replaceAll("[^a-zA-Z0-9-_]+", "_") + "_" + System.currentTimeMillis() + ".jpg";
+                      android.content.ContentValues v = new android.content.ContentValues();
+                      v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name);
+                      v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                      if (Build.VERSION.SDK_INT >= 29) {
+                        v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Fondos");
+                        v.put(android.provider.MediaStore.Images.Media.IS_PENDING, 1);
+                      }
+                      android.net.Uri uri = MainActivity.this.getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                      if (uri != null) {
+                        java.io.OutputStream out = MainActivity.this.getContentResolver().openOutputStream(uri);
+                        byte[] buf = new byte[8192]; int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        out.close();
+                        if (Build.VERSION.SDK_INT >= 29) {
+                          v.clear(); v.put(android.provider.MediaStore.Images.Media.IS_PENDING, 0);
+                          MainActivity.this.getContentResolver().update(uri, v, null, null);
+                        }
+                        ok = true;
+                      }
+                      in.close();
+                    } catch (Exception e) {}
+                    final boolean done = ok;
+                    runOnUiThread(new Runnable() { @Override public void run() {
+                      try { webView.evaluateJavascript("window.dispatchSaveDone&&window.dispatchSaveDone({ok:" + done + "})", null); } catch (Exception e) {}
+                    }});
+                  }}).start();
+                } catch (Exception e) {}
+                return "{}";
+              }
+              @JavascriptInterface public String share(String json) {
+                try {
+                  JSONObject o = new JSONObject(json);
+                  final String text = o.optString("text", "");
+                  runOnUiThread(new Runnable() { @Override public void run() {
+                    try {
+                      android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                      i.setType("text/plain");
+                      i.putExtra(android.content.Intent.EXTRA_TEXT, text);
+                      startActivity(android.content.Intent.createChooser(i, "Compartir fondo"));
+                    } catch (Exception e) {}
+                  }});
+                } catch (Exception e) {}
+                return "{}";
+              }
+              @JavascriptInterface public String setDetailOpen(String json) {
+                try { JSONObject o = new JSONObject(json); detailOpen = o.optBoolean("open", false); } catch (Exception e) {}
+                return "{}";
+              }
+            }
+          }
+          EOF
+          echo "MainActivity.java written"
+
+      - name: Build APK
+        run: |
+          cd android
+          curl -sL -o gradle-8.7-bin.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q gradle-8.7-bin.zip
+          ./gradle-8.7/bin/gradle :app:assembleDebug --no-daemon -q
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: fondos-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

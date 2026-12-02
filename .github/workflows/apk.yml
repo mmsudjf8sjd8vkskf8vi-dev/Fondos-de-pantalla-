@@ -62,6 +62,12 @@ jobs:
             buildTypes { release { minifyEnabled false } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
+          // Sin kotlin-stdlib-jdk7/jdk8 viejos: en Kotlin 1.8 esas clases ya
+          // vienen en kotlin-stdlib y los jars viejos duplican clases.
+          configurations.all {
+            exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+            exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+          }
           dependencies { implementation 'androidx.appcompat:appcompat:1.7.0'; implementation 'androidx.core:core:1.13.1' }
           EOF
           cat > android/app/src/main/AndroidManifest.xml <<'EOF'

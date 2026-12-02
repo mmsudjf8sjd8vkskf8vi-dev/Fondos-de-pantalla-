@@ -268,4 +268,86 @@ function render(){
     });
     L.appendChild(chips);
     const g=document.createElement('div');g.className='grid';
-    ALL
+    ALL.filter(w=>w.cat===cat).forEach(w=>g.appendChild(card(w)));
+    L.appendChild(g);
+    const r=document.createElement('button');r.className='rnd';r.textContent='Sorpréndeme';
+    r.onclick=()=>openFull(ALL[Math.floor(Math.random()*ALL.length)]);
+    L.appendChild(r);
+  }else if(view.t==='search'){
+    const q=($('#q').value||'').trim();
+    if(!q){L.innerHTML='<div class="empty">Escribe algo arriba para buscar fondos en internet.<br>Por ejemplo: playa, coches, flores, espacio.</div>';return}
+    if(searching){L.innerHTML='<div class="empty">Buscando…</div>';return}
+    if(!online.length){L.innerHTML='<div class="empty">No encontré nada para “'+q+'”.<br>Prueba con otra palabra.</div>';return}
+    const g=document.createElement('div');g.className='grid';
+    online.forEach(w=>g.appendChild(card(w)));
+    L.appendChild(g);
+  }else if(view.t==='fav'){
+    if(!fav.length){L.innerHTML='<div class="empty">No tienes favoritos todavía.<br>Toca el corazón en un fondo para guardarlo aquí.</div>';return}
+    const g=document.createElement('div');g.className='grid';
+    fav.forEach(w=>g.appendChild(card(w)));
+    L.appendChild(g);
+  }
+}
+/* ---------- Buscar en internet (Openverse, gratis) ---------- */
+let searchT=null;
+async function doSearch(q){
+  q=(q||'').trim();
+  if(!q){online=[];if(view.t==='search')render();return}
+  view.t='search';searching=true;render();
+  try{
+    const r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size=20');
+    const j=await r.json();
+    online=(j.results||[]).filter(x=>x.url).map(x=>({id:'ov'+x.id,title:(x.title||'Fondo').slice(0,40),url:x.url,thumb:x.thumbnail||x.url,cat:'Internet'}));
+  }catch(e){online=[]}
+  searching=false;render();
+}
+$('#q').addEventListener('input',e=>{clearTimeout(searchT);searchT=setTimeout(()=>doSearch(e.target.value),500)});
+/* ---------- Vista previa (pantalla de bloqueo estilo iPhone) ---------- */
+function openFull(w){
+  cur=w;
+  $('#fullImg').style.backgroundImage=`url(${w.url})`;
+  $('#fDepth').style.backgroundImage=`url(${w.url})`;
+  $('#sTitle').textContent=w.title;
+  $('#sSub').textContent=w.cat+' · 1080 × 1920';
+  $('#favBtn').innerHTML=heart(isFav(w),22);
+  $('#full').classList.add('open');
+  paintClock();
+  if(NAT&&W&&W.setDetailOpen)W.setDetailOpen({open:true}).catch(()=>{});
+}
+function closeFull(){
+  $('#full').classList.remove('open');cur=null;
+  if(NAT&&W&&W.setDetailOpen)W.setDetailOpen({open:false}).catch(()=>{});
+}
+$('#closeFull').onclick=closeFull;
+function setWP(where){
+  if(!cur)return;
+  if(!NAT)return toast('Esto solo funciona en la app instalada');
+  toast('Poniendo el fondo…');
+  W.setWallpaper({url:cur.url,where}).catch(()=>toast('No se pudo poner el fondo'));
+}
+window.dispatchWallpaperDone=d=>{toast(d&&d.ok?'Fondo establecido ✓':'No se pudo poner el fondo, prueba con otro')};
+$('#setHome').onclick=()=>setWP('home');
+$('#setLock').onclick=()=>setWP('lock');
+$('#setBoth').onclick=()=>setWP('both');
+$('#dlBtn').onclick=()=>{
+  if(!cur)return;
+  if(!NAT)return toast('La descarga solo funciona en la app');
+  toast('Descargando…');
+  W.saveImage({url:cur.url,title:cur.title}).catch(()=>toast('No se pudo descargar'));
+};
+window.dispatchSaveDone=d=>{toast(d&&d.ok?'Guardado en tu galería ✓':'No se pudo guardar')};
+$('#shareBtn').onclick=()=>{
+  if(!cur)return;
+  const txt='Mira este fondo: '+cur.title+' '+cur.url;
+  if(NAT&&W&&W.share)W.share({text:txt}).catch(()=>{});
+  else if(navigator.share)navigator.share({text:txt}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Copiado')).catch(()=>{});
+};
+$('#favBtn').onclick=()=>{if(cur){toggleFav(cur);$('#favBtn').innerHTML=heart(isFav(cur),22)}};
+$$('#tabs button').forEach(b=>b.onclick=()=>{view={t:b.dataset.t};if(b.dataset.t==='search')setTimeout(()=>$('#q').focus(),100);render()});
+applyLockColor();
+paintClock();
+render();
+</script>
+</body>
+</html>

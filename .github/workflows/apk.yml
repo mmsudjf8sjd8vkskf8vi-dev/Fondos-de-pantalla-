@@ -47,8 +47,7 @@ jobs:
           include ':app'
           EOF
           cat > android/build.gradle <<'EOF'
-          buildscript { repositories { google(); mavenCentral() } dependencies { classpath 'com.android.application:8.5.2' } }
-          allprojects { repositories { google(); mavenCentral() } }
+          plugins { id 'com.android.application' version '8.5.2' apply false }
           EOF
           cat > android/gradle.properties <<'EOF'
           org.gradle.jvmargs=-Xmx2048m

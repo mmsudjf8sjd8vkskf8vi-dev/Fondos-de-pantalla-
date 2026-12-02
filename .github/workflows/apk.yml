@@ -20,8 +20,8 @@ jobs:
 
       - name: Install Android platform + tools
         run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" > /dev/null
-          yes | sdkmanager --licenses > /dev/null || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Install ImageMagick
         run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null

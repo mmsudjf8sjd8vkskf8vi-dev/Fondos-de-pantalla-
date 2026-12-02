@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fondos</title>
+<style>
+:root{--acc:#0A84FF;--bg:#000;--card:#1c1c1e;--mut:#98989d;--edge:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#top{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(env(safe-area-inset-top) + 12px) 20px 10px;background:linear-gradient(#000 78%,transparent)}
+h1{font-size:34px;font-weight:800;letter-spacing:-.5px}
+.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.search{margin-top:12px;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:11px 14px}
+.search input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:17px;min-width:0}
+.search input::placeholder{color:var(--mut)}
+#list{position:absolute;inset:0;overflow-y:auto;padding:162px 0 112px}
+.hero{margin:4px 20px 8px;border-radius:28px;overflow:hidden;position:relative;height:400px;background-size:cover;background-position:center;cursor:pointer}
+.hero .lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:30px;text-shadow:0 2px 12px rgba(0,0,0,.55);pointer-events:none}
+.lock .date{font-size:19px;font-weight:600}
+.lock .time{font-size:72px;font-weight:800;line-height:1.05;letter-spacing:-2px}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.hero .cap b{font-size:19px;display:block}
+.hero .cap span{font-size:14px;color:rgba(255,255,255,.85)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 20px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:999px;background:var(--card);font-size:15px;font-weight:600}
+.chip.on{background:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 20px 0}
+.card{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:9/16;background:var(--card) center/cover;cursor:pointer}
+.card .fav{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center}
+.card .tag{position:absolute;left:10px;bottom:10px;font-size:13px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+h2{font-size:22px;font-weight:800;padding:18px 20px 4px}
+.rnd{margin:16px 20px 0;width:calc(100% - 40px);padding:14px;border-radius:16px;background:var(--acc);font-size:17px;font-weight:700;text-align:center}
+#tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);height:64px;border-radius:999px;display:flex;padding:6px;z-index:6;background:rgba(28,28,30,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--edge)}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);border-radius:999px}
+#tabs .on{color:var(--acc);background:rgba(10,132,255,.16)}
+#full{position:fixed;inset:0;z-index:10;background:#000;display:none;flex-direction:column}
+#full.open{display:flex}
+#fullImg{flex:1;min-height:0;background-size:cover;background-position:center;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top) + 36px)}
+#fullImg .date{font-size:20px;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+#fullImg .time{font-size:84px;font-weight:800;line-height:1.05;letter-spacing:-2px;text-shadow:0 2px 14px rgba(0,0,0,.65)}
+#fullImg .hint{margin-top:auto;padding-bottom:16px;font-size:14px;color:rgba(255,255,255,.9);text-shadow:0 1px 6px rgba(0,0,0,.65)}
+#fullImg .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.5);font-size:18px;display:grid;place-items:center}
+#sheet{background:var(--card);border-radius:28px 28px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 16px)}
+#sheet .grip{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);margin:2px auto 10px}
+#sheet h3{font-size:19px;font-weight:700;margin-bottom:4px}
+#sheet .st{color:var(--mut);font-size:14px;margin-bottom:6px}
+.rowbtn{display:flex;align-items:center;gap:14px;width:100%;padding:13px 4px;font-size:17px;font-weight:600;text-align:left;border-top:1px solid var(--edge)}
+.rowbtn .ic{width:42px;height:42px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none}
+.rowbtn small{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.rowbtn .heart{margin-left:auto}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(255,255,255,.94);color:#000;padding:10px 18px;border-radius:999px;font-size:15px;font-weight:600;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;max-width:88vw;text-align:center}
+.empty{text-align:center;color:var(--mut);padding:50px 20px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="top">
+  <h1 id="h1">Fondos</h1>
+  <div class="sub">Como en iPhone · toca un fondo para ponerlo</div>
+  <div class="search"><span id="searchIc"></span><input id="q" placeholder="Buscar fondos…" autocomplete="off"></div>
+</div>
+<div id="list"></div>
+<div id="tabs">
+  <button data-t="home" class="on"><span data-ic="home"></span>Inicio</button>
+  <button data-t="search"><span data-ic="search"></span>Buscar</button>
+  <button data-t="fav"><span data-ic="heart"></span>Favoritos</button>
+</div>
+<div id="full">
+  <div id="fullImg">
+    <button class="x" id="closeFull">✕</button>
+    <div class="date" id="fDate"></div>
+    <div class="time" id="fTime"></div>
+    <div class="hint">Desliza hacia arriba para desbloquear</div>
+  </div>
+  <div id="sheet">
+    <div class="grip"></div>
+    <h3 id="sTitle"></h3>
+    <div class="st" id="sSub"></div>
+    <button class="rowbtn" id="setHome"><span class="ic" data-ic="home"></span><span>Pantalla principal<small>Solo el fondo de inicio</small></span></button>
+    <button class="rowbtn" id="setLock"><span class="ic" data-ic="lock"></span><span>Pantalla de bloqueo<small>Donde sale la hora</small></span></button>
+    <button class="rowbtn" id="setBoth"><span class="ic" data-ic="phone"></span><span>Ambas<small>Principal y bloqueo</small></span></button>
+    <button class="rowbtn" id="dlBtn"><span class="ic" data-ic="dl"></span><span>Descargar<small>Guardar en tu galería</small></span></button>
+    <button class="rowbtn" id="shareBtn"><span class="ic" data-ic="share"></span><span>Compartir<small>Mandar el fondo a alguien</small></span><span class="heart" id="favBtn"></span></button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NAT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const W=(window.Capacitor&&window.Capacitor.Plugins)?window.Capacitor.Plugins.Wallpapers:null;
+const P={home:'M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z',search:'M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1114 9.5 4.5 4.5 0 019.5 14z',heart:'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',dl:'M11 3h2v9l3-3 1.4 1.4L12 16l-5.4-5.6L8 9l3 3zM5 19h14v2H5z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.05 4.11c-.05.23-.09.46-.09.7 0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3z',lock:'M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 116 0v3H9z',phone:'M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm5 17a1 1 0 100-2 1 1 0 000 2z'};
+const sv=(p,n)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="currentColor"><path d="${p}"/></svg>`;
+const heart=(on,n)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="${on?'#FF2D55':'none'}" stroke="${on?'#FF2D55':'currentColor'}" stroke-width="2"><path d="${P.heart}"/></svg>`;
+$$('[data-ic]').forEach(e=>{e.innerHTML=sv(P[e.dataset.ic],20)});
+$('#searchIc').innerHTML=sv(P.search,18);
+let toastT=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
+/* ---------- Fondos (fotos gratis, sin clave) ---------- */
+const CATS={
+  'Destacados':[28,72,106,134,218,233,234,293,426,500,505,519],
+  'Naturaleza':[96,174,278,300,325,337,435,440,458,481,497,521],
+  'Ciudad':[69,111,202,251,277,324,362,374,407,437,449,465],
+  'Espacio':[10,55,80,81,161,172,179,182,290,360,469,511],
+  'Océano':[14,16,95,190,255,264,323,401,467,488,516,528],
+  'Montañas':[9,216,240,274,279,284,331,397,429,484,498,527],
+  'Animales':[17,107,113,184,268,320,357,381,406,468,485,490],
+  'Abstracto':[8,65,78,118,128,199,219,317,334,478,491,513]
+};
+const ALL=[];
+Object.keys(CATS).forEach(c=>CATS[c].forEach(id=>ALL.push({id:'p'+id,title:c+' · Fondo '+id,url:'https://picsum.photos/id/'+id+'/1080/1920',thumb:'https://picsum.photos/id/'+id+'/360/640',cat:c})));
+const heroW=ALL.filter(w=>w.cat==='Destacados')[Math.floor(Math.random()*12)];
+let fav=[];
+try{fav=JSON.parse(localStorage.getItem('fondos-fav')||'[]')}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('fondos-fav',JSON.stringify(fav))}catch(e){}};
+const isFav=w=>fav.some(f=>f.id===w.id);
+function toggleFav(w){
+  const i=fav.findIndex(f=>f.id===w.id);
+  if(i<0){fav.push(w);toast('Añadido a favoritos')}
+  else{fav.splice(i,1);toast('Quitado de favoritos')}
+  saveFav();render();
+}
+let view={t:'home'},cat='Destacados',online=[],searching=false,cur=null;
+/* ---------- Reloj estilo iPhone ---------- */
+const DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function paintClock(){
+  const d=new Date();
+  const time=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');
+  const date=DAYS[d.getDay()]+', '+d.getDate()+' de '+MONTHS[d.getMonth()];
+  ['fTime','hTime'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=time});
+  ['fDate','hDate'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=date});
+}
+setInterval(paintClock,20000);
+/* ---------- Tarjetas ---------- */
+function card(w){
+  const c=document.createElement('div');c.className='card';c.style.backgroundImage=`url(${w.thumb})`;
+  c.innerHTML=`<button class="fav">${heart(isFav(w),18)}</button><div class="tag">${w.cat}</div>`;
+  c.querySelector('.fav').onclick=e=>{e.stopPropagation();toggleFav(w)};
+  c.onclick=()=>openFull(w);
+  return c;
+}
+function render(){
+  const L=$('#list');L.innerHTML='';
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===view.t));
+  $('#h1').textContent=view.t==='fav'?'Favoritos':view.t==='search'?'Buscar':'Fondos';
+  if(view.t==='home'){
+    const h=document.createElement('div');h.className='hero';h.style.backgroundImage=`url(${heroW.thumb})`;
+    h.innerHTML=`<div class="lock"><div class="date" id="hDate"></div><div class="time" id="hTime"></div></div><div class="cap"><b>${heroW.cat}</b><span>Toca para verlo como en tu iPhone</span></div>`;
+    h.onclick=()=>openFull(heroW);
+    L.appendChild(h);
+    paintClock();
+    const chips=document.createElement('div');chips.className='chips';
+    Object.keys(CATS).forEach(c=>{
+      const b=document.createElement('button');b.className='chip'+(c===cat?' on':'');b.textContent=c;
+      b.onclick=()=>{cat=c;render()};
+      chips.appendChild(b);
+    });
+    L.appendChild(chips);
+    const g=document.createElement('div');g.className='grid';
+    ALL.filter(w=>w.cat===cat).forEach(w=>g.appendChild(card(w)));
+    L.appendChild(g);
+    const r=document.createElement('button');r.className='rnd';r.textContent='Sorpréndeme';
+    r.onclick=()=>openFull(ALL[Math.floor(Math.random()*ALL.length)]);
+    L.appendChild(r);
+  }else if(view.t==='search'){
+    const q=($('#q').value||'').trim();
+    if(!q){L.innerHTML='<div class="empty">Escribe algo arriba para buscar fondos en internet.<br>Por ejemplo: playa, coches, flores, espacio.</div>';return}
+    if(searching){L.innerHTML='<div class="empty">Buscando…</div>';return}
+    if(!online.length){L.innerHTML='<div class="empty">No encontré nada para “'+q+'”.<br>Prueba con otra palabra.</div>';return}
+    const g=document.createElement('div');g.className='grid';
+    online.forEach(w=>g.appendChild(card(w)));
+    L.appendChild(g);
+  }else if(view.t==='fav'){
+    if(!fav.length){L.innerHTML='<div class="empty">No tienes favoritos todavía.<br>Toca el corazón en un fondo para guardarlo aquí.</div>';return}
+    const g=document.createElement('div');g.className='grid';
+    fav.forEach(w=>g.appendChild(card(w)));
+    L.appendChild(g);
+  }
+}
+/* ---------- Buscar en internet (Openverse, gratis) ---------- */
+let searchT=null;
+async function doSearch(q){
+  q=(q||'').trim();
+  if(!q){online=[];if(view.t==='search')render();return}
+  view.t='search';searching=true;render();
+  try{
+    const r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size=20');
+    const j=await r.json();
+    online=(j.results||[]).filter(x=>x.url).map(x=>({id:'ov'+x.id,title:(x.title||'Fondo').slice(0,40),url:x.url,thumb:x.thumbnail||x.url,cat:'Internet'}));
+  }catch(e){online=[]}
+  searching=false;render();
+}
+$('#q').addEventListener('input',e=>{clearTimeout(searchT);searchT=setTimeout(()=>doSearch(e.target.value),500)});
+/* ---------- Vista previa (pantalla de bloqueo) ---------- */
+function openFull(w){
+  cur=w;
+  $('#fullImg').style.backgroundImage=`url(${w.url})`;
+  $('#sTitle').textContent=w.title;
+  $('#sSub').textContent=w.cat+' · 1080 × 1920';
+  $('#favBtn').innerHTML=heart(isFav(w),22);
+  $('#full').classList.add('open');
+  paintClock();
+  if(NAT&&W&&W.setDetailOpen)W.setDetailOpen({open:true}).catch(()=>{});
+}
+function closeFull(){
+  $('#full').classList.remove('open');cur=null;
+  if(NAT&&W&&W.setDetailOpen)W.setDetailOpen({open:false}).catch(()=>{});
+}
+$('#closeFull').onclick=closeFull;
+function setWP(where){
+  if(!cur)return;
+  if(!NAT)return toast('Esto solo funciona en la app instalada');
+  toast('Poniendo el fondo…');
+  W.setWallpaper({url:cur.url,where}).catch(()=>toast('No se pudo poner el fondo'));
+}
+window.dispatchWallpaperDone=d=>{toast(d&&d.ok?'Fondo establecido ✓':'No se pudo poner el fondo, prueba con otro')};
+$('#setHome').onclick=()=>setWP('home');
+$('#setLock').onclick=()=>setWP('lock');
+$('#setBoth').onclick=()=>setWP('both');
+$('#dlBtn').onclick=()=>{
+  if(!cur)return;
+  if(!NAT)return toast('La descarga solo funciona en la app');
+  toast('Descargando…');
+  W.saveImage({url:cur.url,title:cur.title}).catch(()=>toast('No se pudo descargar'));
+};
+window.dispatchSaveDone=d=>{toast(d&&d.ok?'Guardado en tu galería ✓':'No se pudo guardar')};
+$('#shareBtn').onclick=()=>{
+  if(!cur)return;
+  const txt='Mira este fondo: '+cur.title+' '+cur.url;
+  if(NAT&&W&&W.share)W.share({text:txt}).catch(()=>{});
+  else if(navigator.share)navigator.share({text:txt}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Copiado')).catch(()=>{});
+};
+$('#favBtn').onclick=()=>{if(cur){toggleFav(cur);$('#favBtn').innerHTML=heart(isFav(cur),22)}};
+$$('#tabs button').forEach(b=>b.onclick=()=>{view={t:b.dataset.t};if(b.dataset.t==='search')setTimeout(()=>$('#q').focus(),100);render()});
+paintClock();
+render();
+</script>
+</body>
+</html>
